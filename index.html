@@ -1,0 +1,101 @@
+<!doctype html>
+<html lang="ar" dir="rtl">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
+<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0f8a6c">
+<title>لَمّة: نلمّها سوا</title>
+<meta name="claude:search" content="نموذج تطبيق عائلي لجمع قناني البلاستيك والعلب المعدنية. تسجّل العائلة أكياسها، ويؤكدها المستلِم بالوزن، فتكبر نخلة اسمها هِمّة. فيه ترتيب للأفراد ولعبة فرز.">
+<link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;600;800&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#eef8f4;--card:#fff;--ink:#123d38;--line:#cfe8de;--green:#0f8a6c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
+@media(prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0d2421;--card:#15332e;--ink:#e6f6f0;--line:#285148;color-scheme:dark}}
+:root[data-theme=dark]{--bg:#0d2421;--card:#15332e;--ink:#e6f6f0;--line:#285148;color-scheme:dark}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--ink);font:17px/1.6 'Baloo Bhaijaan 2',system-ui,sans-serif}
+main{max-width:440px;margin:auto;padding:16px;text-align:center}
+h1,h2{margin:6px 0;line-height:1.3}
+button,input,select{font:inherit;color:var(--ink);background:var(--card);border:2px solid var(--line);border-radius:14px;padding:8px;min-height:46px;width:100%;margin:4px 0}
+button{cursor:pointer;font-weight:600}button:focus-visible{outline:3px solid #ffc93c}
+.go,.on{background:var(--green);border-color:var(--green);color:#fff}
+.row{display:flex;gap:6px}.row>*{flex:1;min-width:0}
+.palm{height:150px;display:flex;align-items:flex-end;justify-content:center;border-bottom:10px solid #d9a441;line-height:1.1}
+.say,.box{background:var(--card);border-radius:18px;padding:10px;margin:8px 0}
+.item{font-size:84px;line-height:1.4}.bins{display:grid;grid-template-columns:1fr 1fr;gap:8px}.bins button{min-height:84px;border-radius:12px 12px 30px 30px;border-top-width:10px;filter:saturate(1.2)}
+@media(prefers-reduced-motion:no-preference){.drop{animation:drop .5s cubic-bezier(.3,1.6,.5,1)}.fly{animation:fly .7s forwards}.shake{animation:shake .4s}}
+@keyframes drop{from{transform:translateY(-50px) scale(.6)}}@keyframes fly{to{transform:translateY(160px) scale(.2) rotate(200deg);opacity:0}}@keyframes shake{25%{transform:translateX(-14px)}75%{transform:translateX(14px)}}
+</style>
+</head>
+<body><main id="app"></main>
+<script>
+let S={fam:'',m:[],bags:[]},tab='home',unlocked=0,say='أنا هِمّة، ازرعوني ونكبر سوا!';
+try{const d=JSON.parse(localStorage.getItem('lamma2'));if(d&&d.bags)S=d}catch(e){}
+const app=document.getElementById('app');
+function el(tag,text,cls,box){const e=document.createElement(tag);if(text)e.textContent=text;if(cls)e.className=cls;(box||app).append(e);return e}
+function btn(t,fn,cls,box){const b=el('button',t,cls,box);b.onclick=fn;return b}
+function input(ph,box){const i=el('input','','',box);i.placeholder=ph;i.setAttribute('aria-label',ph);i.maxLength=20;return i}
+function save(){try{localStorage.setItem('lamma2',JSON.stringify(S))}catch(e){}draw()}
+const ICONS=['👨','👩','👦','👧','👴','👵'];
+function addForm(){const r=el('div','','row'),n=input('اسم الفرد',r),s=el('select','','',r);s.setAttribute('aria-label','رمز الفرد');ICONS.forEach(x=>s.add(new Option(x,x)));btn('أضف فرداً',()=>{if(n.value.trim()){S.m.push({n:n.value.trim(),i:s.value});save()}})}
+const ITEMS=[['🧴','قنينة ماء',0],['🥤','كوب بلاستيك',0],['🛍️','كيس نايلون',0],['🥫','علبة فاصولياء',1],['🥄','ملعقة حديد',1],['🔑','مفتاح قديم',1],['📰','جريدة',2],['📦','صندوق كرتون',2],['📒','دفتر قديم',2],['🍌','قشر موز',3],['🍞','خبز يابس',3],['🍉','قشر رقي',3]];
+const BINS=[['🧴 بلاستيك','#d98a00'],['🥫 معدن','#5b6b7a'],['📄 ورق','#1769c2'],['🍃 طعام','#2e7d32']];
+let G=null;
+function newGame(){G={list:[...ITEMS].sort(()=>Math.random()-.5).slice(0,10),i:0,score:0,streak:0,msg:'يلّا نفرز! ضع كل شيء في حاويته',busy:0,fx:'drop'}}
+function game(){
+ if(!G)newGame();
+ if(G.i>=10){const stars=G.score>=120?3:G.score>=80?2:1;
+  el('div','⭐'.repeat(stars),'item');el('h2',stars==3?'أنت بطل الفرز!':stars==2?'رائع، همّتك عالية!':'بداية جيدة، العب مرة ثانية');
+  el('div','نقاط اللعبة: '+G.score+'، أفضل نتيجة: '+(S.best||0),'box');btn('العب من جديد',()=>{newGame();draw()},'go');return}
+ const it=G.list[G.i];
+ el('div','السؤال '+(G.i+1)+' من 10، النقاط '+G.score+(G.streak>1?' 🔥'+G.streak:''),'box');
+ const x=el('div',it[0],'item '+G.fx);el('h2',it[1]);
+ const m=el('p',G.msg,'say');m.setAttribute('role','status');
+ const grid=el('div','','bins');
+ BINS.forEach((bin,k)=>{const t=btn(bin[0],()=>{
+  if(G.busy)return;
+  if(k==it[2]){G.busy=1;G.streak++;G.score+=10+(G.streak>2?5:0);x.className='item fly';m.textContent=['صحيح! 👏','عفية عليك! 🌟','هِمّة فرحانة! 🌴'][G.i%3];
+   const g=G;setTimeout(()=>{if(G!=g)return;g.i++;g.busy=0;g.fx='drop';g.msg='وهذا أين نضعه؟';if(g.i>=10){S.best=Math.max(S.best||0,g.score);save()}else if(tab=='game')draw()},700)}
+  else{G.streak=0;G.score=Math.max(0,G.score-2);G.msg=m.textContent='قريب! فكّر ممَّ صُنع';x.className='item';void x.offsetWidth;x.className='item shake'}
+ },'',grid);t.style.background=bin[1];t.style.borderColor=bin[1];t.style.color='#fff'});
+}
+function draw(){
+ app.replaceChildren();el('h1','🌴 لَمّة');
+ if(!S.fam){el('p',say,'say');const f=input('اسم العائلة، مثل: بيت أبو علي');btn('ازرعوا هِمّة',()=>{if(f.value.trim()){S.fam=f.value.trim();save()}},'go');return}
+ if(!S.m.length||!S.started){el('h2','من في '+S.fam+'؟');S.m.forEach(m=>el('div',m.i+' '+m.n,'box'));addForm();if(S.m.length)btn('ابدؤوا المهمة الأولى',()=>{S.started=1;say='مهمتكم: كيس بلاستيك واحد!';save()},'go');return}
+ const nav=el('div','','row');[['home','هِمّة'],['check','المستلِم'],['fam','العائلة'],['game','الفرز']].forEach(([k,t])=>btn(t,()=>{tab=k;unlocked=0;draw()},tab==k?'on':'',nav));
+ const ok=S.bags.filter(b=>b.ok),wait=S.bags.filter(b=>!b.ok);
+ if(tab=='home'){
+  const n=ok.length,st=n>=60?['🌴','نخلة مثمرة',100]:n>=30?['🌴','نخلة شامخة',90]:n>=10?['🌿','نخلة صغيرة',70]:['🌱','فسيلة',S.bags.length?55:40];
+  const p=el('div','','palm');el('span',st[0]+(n>=60?'🟠':''),'',p).style.fontSize=st[2]+'px';
+  const last=Math.max(0,...S.bags.map(b=>b.at||Date.now())),away=S.bags.length&&Date.now()-last>7*864e5;
+  el('div',away?'😔':n?'😄':'🙂','').style.fontSize='48px';
+  el('h2','هِمّة: '+st[1]);el('p',away?'اشتقت لهمّتكم، كيس واحد يفرّحني':say,'say');
+  el('div',n+' أكياس مؤكدة، و'+wait.length+' بانتظار التأكيد','box');
+  const s=el('select');s.setAttribute('aria-label','من جمع الكيس');S.m.forEach((m,i)=>s.add(new Option(m.i+' '+m.n,i)));
+  ['🧴 كيس قناني بلاستيك','🥫 كيس علب معدنية'].forEach(t=>btn(t,()=>{say=S.bags.length?'عاشت الأيادي! سلّموه للمعلم':'ظهرت سعفة جديدة 🌿 سلّموا الكيس ليُحتسب';S.bags.push({t,who:+s.value,ok:0,at:Date.now()});save()},'go'));
+ }
+ if(tab=='check'&&!unlocked){
+  el('h2',S.pin?'رمز المعلم':'المعلم: اختر رمزاً من 4 أرقام');
+  const c=input('••••');c.type='password';c.inputMode='numeric';c.maxLength=4;const r=el('p','');
+  btn('دخول',()=>{if(!/^\d{4}$/.test(c.value)){r.textContent='اكتب 4 أرقام';return}if(!S.pin)S.pin=c.value;if(c.value!=S.pin){r.textContent='الرمز غير صحيح';return}unlocked=1;save()},'go');
+ }
+ if(tab=='check'&&unlocked){
+  el('h2','تأكيد الاستلام');el('p',wait.length?'للمعلم فقط: افحص الكيس وزنه ثم أكّد':'لا توجد أكياس بانتظارك');
+  wait.forEach(b=>{const d=el('div','','box');el('div',b.t+' من '+S.m[b.who].n,'',d);const w=input('الوزن بالكيلو',d);w.type='number';
+   btn('أكّد الاستلام',()=>{const k=+w.value;if(k>0&&k<=20){b.ok=1;b.kg=k;say='وصل الكيس، وكبرتُ بهمّتكم!';save()}else w.placeholder='اكتب وزناً من 0 إلى 20',w.value=''},'go',d);
+   btn('ارفض الكيس',()=>{S.bags.splice(S.bags.indexOf(b),1);save()},'',d)});
+ }
+ if(tab=='fam'){
+  el('h2',S.fam);
+  S.m.map((m,i)=>({m,p:Math.round(ok.filter(b=>b.who==i).reduce((a,b)=>a+b.kg*10,0))})).sort((a,b)=>b.p-a.p).forEach(x=>{const i=S.m.indexOf(x.m),mine=ok.filter(b=>b.who==i),wk=j=>ok.filter(b=>b.who==j&&Date.now()-b.at<7*864e5).reduce((a,b)=>a+b.kg,0),best=Math.max(...S.m.map((_,j)=>wk(j)));
+   const d=el('div',x.m.i+' '+x.m.n+': '+x.p+' نقطة','box');
+   const w=[mine.length?'🌍 صديق البيئة':'',mine.length>=5?'⚡ صاحب الهمّة':'',best&&wk(i)==best?'🏆 بطل الأسبوع':''].filter(Boolean).join('، ');if(w)el('div',w,'',d)});
+  addForm();
+ }
+ if(tab=='game')game();
+}
+draw();
+</script>
+<script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+</body>
+</html>
