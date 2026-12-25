@@ -5,7 +5,6 @@
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
 <link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0f8a6c">
 <title>لَمّة: نلمّها سوا</title>
-<meta name="claude:search" content="نموذج تطبيق عائلي لجمع قناني البلاستيك والعلب المعدنية. تسجّل العائلة أكياسها، ويؤكدها المستلِم بالوزن، فتكبر نخلة اسمها هِمّة. فيه ترتيب للأفراد ولعبة فرز.">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eef8f4;--card:#fff;--ink:#123d38;--line:#cfe8de;--green:#0f8a6c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -97,5 +96,12 @@ function draw(){
 draw();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
+<script>
+let ip=null;const ib=document.createElement('button');ib.textContent='📲 ثبّت لَمّة على الهاتف';ib.className='go';ib.hidden=true;ib.style.cssText='display:block;max-width:408px;margin:0 auto 16px;width:calc(100% - 32px)';
+const st=document.createElement('style');st.textContent='button[hidden]{display:none!important}';document.head.append(st);document.body.append(ib);
+addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;ib.hidden=false});
+ib.onclick=async()=>{if(!ip)return;ip.prompt();await ip.userChoice;ip=null;ib.hidden=true};
+addEventListener('appinstalled',()=>ib.hidden=true);
+</script>
 </body>
 </html>
