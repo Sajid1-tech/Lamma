@@ -69,3 +69,18 @@ window.draw=()=>{
   if(!ready||tab=='check')btn('دخول المعلّم',()=>{mode='login';draw()});
 };
 draw();
+
+/* زر تثبيت التطبيق */
+if(!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone){
+  let ask=null;
+  const b=document.createElement('button');
+  b.textContent='📲 ثبّت التطبيق';b.className='go';
+  b.style.cssText='display:block;width:calc(100% - 32px);max-width:408px;margin:8px auto 16px';
+  b.onclick=async()=>{
+    if(ask){ask.prompt();await ask.userChoice;ask=null;return}
+    alert(/iphone|ipad/i.test(navigator.userAgent)?'افتح الرابط في Safari، اضغط «مشاركة» ثم «إضافة إلى الشاشة الرئيسية»':'افتح قائمة المتصفح ⋮ ثم اختر «إضافة إلى الشاشة الرئيسية» أو «تثبيت التطبيق»');
+  };
+  addEventListener('beforeinstallprompt',e=>{e.preventDefault();ask=e});
+  addEventListener('appinstalled',()=>b.remove());
+  document.body.append(b);
+}
