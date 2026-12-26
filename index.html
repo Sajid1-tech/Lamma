@@ -3,8 +3,11 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover">
-<link rel="manifest" href="manifest.webmanifest"><link rel="icon" href="icon-192.png"><meta name="theme-color" content="#0f8a6c">
 <title>لَمّة: نلمّها سوا</title>
+<meta name="claude:search" content="نموذج تطبيق عائلي لجمع قناني البلاستيك والعلب المعدنية. تسجّل العائلة أكياسها، ويؤكدها المستلِم بالوزن، فتكبر نخلة اسمها هِمّة. فيه ترتيب للأفراد ولعبة فرز.">
+<link rel="manifest" href="manifest.webmanifest">
+<meta name="theme-color" content="#0f8a6c">
+<link rel="apple-touch-icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Baloo+Bhaijaan+2:wght@400;600;800&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#eef8f4;--card:#fff;--ink:#123d38;--line:#cfe8de;--green:#0f8a6c;box-sizing:border-box;padding-top:env(safe-area-inset-top,0px);padding-bottom:env(safe-area-inset-bottom,0px);color-scheme:light}
@@ -36,26 +39,40 @@ function input(ph,box){const i=el('input','','',box);i.placeholder=ph;i.setAttri
 function save(){try{localStorage.setItem('lamma2',JSON.stringify(S))}catch(e){}draw()}
 const ICONS=['👨','👩','👦','👧','👴','👵'];
 function addForm(){const r=el('div','','row'),n=input('اسم الفرد',r),s=el('select','','',r);s.setAttribute('aria-label','رمز الفرد');ICONS.forEach(x=>s.add(new Option(x,x)));btn('أضف فرداً',()=>{if(n.value.trim()){S.m.push({n:n.value.trim(),i:s.value});save()}})}
-const ITEMS=[['🧴','قنينة ماء',0],['🥤','كوب بلاستيك',0],['🛍️','كيس نايلون',0],['🥫','علبة فاصولياء',1],['🥄','ملعقة حديد',1],['🔑','مفتاح قديم',1],['📰','جريدة',2],['📦','صندوق كرتون',2],['📒','دفتر قديم',2],['🍌','قشر موز',3],['🍞','خبز يابس',3],['🍉','قشر رقي',3]];
 const BINS=[['🧴 بلاستيك','#d98a00'],['🥫 معدن','#5b6b7a'],['📄 ورق','#1769c2'],['🍃 طعام','#2e7d32']];
 let G=null;
-function newGame(){G={list:[...ITEMS].sort(()=>Math.random()-.5).slice(0,10),i:0,score:0,streak:0,msg:'يلّا نفرز! ضع كل شيء في حاويته',busy:0,fx:'drop'}}
+const DATA=[
+'🧴 قنينة ماء,🥤 كوب بلاستيك,🛍️ كيس نايلون,🧴 قنينة شامبو,🧃 قنينة لبن بلاستيك,🪥 فرشة أسنان,🪣 سطل بلاستيك,🧽 علبة سائل الجلي,🍶 قنينة زيت بلاستيك,🥛 سطل لبن فارغ,🪮 مشط بلاستيك,🧸 لعبة بلاستيك مكسورة,🖊️ قلم بلاستيك فارغ,🥡 ماعون سفري بلاستيك,🧺 سلة بلاستيك مكسورة,🪑 كرسي بلاستيك مكسور,🧼 علبة صابون سائل,💊 غطاء قنينة بلاستيك',
+'🥫 علبة فاصولياء,🥤 علبة مشروب غازي,🥄 ملعقة حديد,🔑 مفتاح قديم,🐟 علبة تونة,🍅 علبة معجون طماطة,🍳 طاوة قديمة,🫖 قوري معدن,📎 مشبك ورق حديد,🔩 برغي,⛓️ سلسلة حديد,🪛 مفك مكسور,🔨 رأس چاكوج,🍴 شوكة قديمة,🔒 قفل خربان,🪙 غطاء قنينة معدني,📌 مسامير,🥘 قدر ألمنيوم قديم',
+'📰 جريدة,📦 صندوق كرتون,📒 دفتر قديم,📚 كتاب ممزق,✉️ ظرف رسالة,📄 ورقة امتحان,🗞️ مجلة قديمة,📅 تقويم السنة الماضية,🛒 كيس ورقي,🥚 طبقة بيض كرتون,👟 كارتونة حذاء,🧻 لفّة كرتون فارغة,🎫 تذكرة قديمة,🗺️ خارطة ورقية,🎨 ورقة رسم,🧾 قائمة حساب ورقية,📁 ملف ورق,🎁 ورق هدايا عادي',
+'🍌 قشر موز,🍞 خبز يابس,🍉 قشر رقي,🍎 لبّ تفاحة,🍊 قشر برتقال,🥒 قشر خيار,🥔 قشر بطاطا,🍅 طماطة تالفة,🧅 قشر بصل,🥚 قشر بيض,🍚 بقايا تمن,🍆 قشر باذنجان,🌴 نوى تمر,🍋 ليمونة معصورة,🥬 ورق خس ذابل,🍈 قشر بطيخ,🥕 رأس جزرة,🫖 تفل الشاي'
+].flatMap((g,k)=>g.split(',').map(s=>{const i=s.indexOf(' ');return[s.slice(0,i),s.slice(i+1),k]}));
+const PRIZES=['🌟 نجمة الفرز','🏅 وسام الهمّة','🌴 سعفة ذهبية','🚀 صاروخ النظافة','🦸 بطل الحي','💎 جوهرة البيئة','👑 ملك الفرز','🏆 كأس لَمّة'];
+function keep(){try{localStorage.setItem('lamma2',JSON.stringify(S))}catch(e){}}
+function mix(){return[...DATA].sort(()=>Math.random()-.5)}
+function newGame(){G={q:mix(),score:0,streak:0,msg:'يلّا نفرز! اللعبة ما تخلص',busy:0,fx:'drop',win:0}}
 function game(){
  if(!G)newGame();
- if(G.i>=10){const stars=G.score>=120?3:G.score>=80?2:1;
-  el('div','⭐'.repeat(stars),'item');el('h2',stars==3?'أنت بطل الفرز!':stars==2?'رائع، همّتك عالية!':'بداية جيدة، العب مرة ثانية');
-  el('div','نقاط اللعبة: '+G.score+'، أفضل نتيجة: '+(S.best||0),'box');btn('العب من جديد',()=>{newGame();draw()},'go');return}
- const it=G.list[G.i];
- el('div','السؤال '+(G.i+1)+' من 10، النقاط '+G.score+(G.streak>1?' 🔥'+G.streak:''),'box');
+ const total=S.total||0;
+ if(G.win){const n=total/10-1;
+  el('div','🎉✨🎊','item drop');el('h2',PRIZES[n%PRIZES.length]);
+  el('p','عفية! صار عندك '+total+' جواب صحيح','say');
+  btn('أكمل اللعب',()=>{G.win=0;G.fx='drop';draw()},'go');return}
+ if(!G.q.length)G.q=mix();
+ const it=G.q[0];
+ el('div','المستوى '+(Math.floor(total/10)+1)+'، النقاط '+G.score+(G.streak>1?' 🔥'+G.streak:''),'box');
+ el('div','🟢'.repeat(total%10)+'⚪'.repeat(10-total%10));
  const x=el('div',it[0],'item '+G.fx);el('h2',it[1]);
  const m=el('p',G.msg,'say');m.setAttribute('role','status');
  const grid=el('div','','bins');
  BINS.forEach((bin,k)=>{const t=btn(bin[0],()=>{
   if(G.busy)return;
-  if(k==it[2]){G.busy=1;G.streak++;G.score+=10+(G.streak>2?5:0);x.className='item fly';m.textContent=['صحيح! 👏','عفية عليك! 🌟','هِمّة فرحانة! 🌴'][G.i%3];
-   const g=G;setTimeout(()=>{if(G!=g)return;g.i++;g.busy=0;g.fx='drop';g.msg='وهذا أين نضعه؟';if(g.i>=10){S.best=Math.max(S.best||0,g.score);save()}else if(tab=='game')draw()},700)}
-  else{G.streak=0;G.score=Math.max(0,G.score-2);G.msg=m.textContent='قريب! فكّر ممَّ صُنع';x.className='item';void x.offsetWidth;x.className='item shake'}
+  if(k==it[2]){G.busy=1;G.streak++;G.score+=10+(G.streak>2?5:0);S.total=(S.total||0)+1;S.best=Math.max(S.best||0,G.score);keep();
+   x.className='item fly';m.textContent=['صحيح! 👏','عفية عليك! 🌟','هِمّة فرحانة! 🌴','ممتاز! 💪'][S.total%4];
+   const g=G;setTimeout(()=>{if(G!=g)return;g.q.shift();g.busy=0;g.fx='drop';g.msg='وهذا وين نخليه؟';g.win=S.total%10==0;if(tab=='game')draw()},700)}
+  else{G.streak=0;G.score=Math.max(0,G.score-2);G.msg=m.textContent='قريب! فكّر من شنو مصنوع';x.className='item';void x.offsetWidth;x.className='item shake'}
  },'',grid);t.style.background=bin[1];t.style.borderColor=bin[1];t.style.color='#fff'});
+ el('div','مجموع الصحيح: '+total+'، أفضل نتيجة: '+(S.best||0),'box');
 }
 function draw(){
  app.replaceChildren();el('h1','🌴 لَمّة');
@@ -96,12 +113,5 @@ function draw(){
 draw();
 </script>
 <script>if('serviceWorker' in navigator)navigator.serviceWorker.register('sw.js')</script>
-<script>
-let ip=null;const ib=document.createElement('button');ib.textContent='📲 ثبّت لَمّة على الهاتف';ib.className='go';ib.hidden=true;ib.style.cssText='display:block;max-width:408px;margin:0 auto 16px;width:calc(100% - 32px)';
-const st=document.createElement('style');st.textContent='button[hidden]{display:none!important}';document.head.append(st);document.body.append(ib);
-addEventListener('beforeinstallprompt',e=>{e.preventDefault();ip=e;ib.hidden=false});
-ib.onclick=async()=>{if(!ip)return;ip.prompt();await ip.userChoice;ip=null;ib.hidden=true};
-addEventListener('appinstalled',()=>ib.hidden=true);
-</script>
 </body>
 </html>
