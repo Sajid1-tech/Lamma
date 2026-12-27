@@ -181,3 +181,11 @@ window.draw=()=>{
   }
 };
 draw();
+/* إظهار وحدة الوزن */
+document.addEventListener('input',e=>{
+  const i=e.target;
+  if(mode!='teacher'||i.type!='number')return;
+  let n=i.nextElementSibling;
+  if(!n||n.className!='unit'){n=document.createElement('div');n.className='unit';i.after(n)}
+  n.textContent=i.value?i.value+' كغم':'';
+});
