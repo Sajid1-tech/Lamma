@@ -144,3 +144,11 @@ if(!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone){
     tap();
   });
 })();
+
+/* منع تحديد النص عند اللمس */
+const css = document.createElement('style');
+css.textContent = `
+  body{-webkit-user-select:none;user-select:none;-webkit-touch-callout:none;-webkit-tap-highlight-color:transparent}
+  input{-webkit-user-select:text;user-select:text}
+`;
+document.head.append(css);
