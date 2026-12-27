@@ -152,3 +152,32 @@ css.textContent = `
   input{-webkit-user-select:text;user-select:text}
 `;
 document.head.append(css);
+/* العوائل المسجلة */
+let fams=[], stopF=null, sent='';
+function register(){
+  const u=fAuth.currentUser;
+  if(!u||!S.fam||!S.started)return;
+  const key=u.uid+S.fam+'|'+S.m.length;
+  if(key==sent)return;
+  sent=key;
+  setDoc(doc(fdb,'families',u.uid),{fam:S.fam,members:S.m.length,at:serverTimestamp()}).catch(()=>{sent=''});
+}
+setInterval(register,3000);
+
+onAuthStateChanged(tAuth,u=>{
+  if(stopF){stopF();stopF=null}
+  fams=[];
+  if(u&&u.uid==TEACHER)stopF=onSnapshot(collection(tdb,'families'),s=>{fams=s.docs.map(d=>d.data());if(mode=='teacher')draw()},()=>{});
+});
+
+const drawBase=window.draw;
+window.draw=()=>{
+  drawBase();
+  if(mode=='teacher'){
+    el('h2','العوائل المسجلة: '+fams.length);
+    fams.forEach(f=>el('div','عائلة '+f.fam+'، الأفراد: '+f.members,'box'));
+  }else if(!mode&&!(S.fam&&S.started)){
+    el('p','اسم العائلة وعدد أفرادها يظهران للمعلّم');
+  }
+};
+draw();
