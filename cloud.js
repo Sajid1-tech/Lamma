@@ -189,3 +189,12 @@ document.addEventListener('input',e=>{
   if(!n||n.className!='unit'){n=document.createElement('div');n.className='unit';i.after(n)}
   n.textContent=i.value?i.value+' كغم':'';
 });
+/* مجموع الوزن للعائلة */
+const drawKg=window.draw;
+window.draw=()=>{
+  drawKg();
+  if(mode||!(S.fam&&S.started)||(tab!='home'&&tab!='fam'))return;
+  const t=S.bags.filter(b=>b.ok).reduce((s,b)=>s+(+b.kg||0),0);
+  if(t)el('p','جمعتم '+Math.round(t*10)/10+' كغم 💪','say');
+};
+draw();
