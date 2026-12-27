@@ -84,3 +84,63 @@ if(!matchMedia('(display-mode: standalone)').matches&&!navigator.standalone){
   addEventListener('appinstalled',()=>b.remove());
   document.body.append(b);
 }
+
+/* أصوات لمّة */
+;(function () {
+  let ac;
+
+  function play(notes, type = 'sine', step = 0.12) {
+    try {
+      ac = ac || new (window.AudioContext || window.webkitAudioContext)();
+      ac.resume();
+      notes.forEach((f, i) => {
+        const t = ac.currentTime + i * step;
+        const o = ac.createOscillator();
+        const g = ac.createGain();
+        o.type = type;
+        o.frequency.value = f;
+        g.gain.setValueAtTime(0.2, t);
+        g.gain.exponentialRampToValueAtTime(0.001, t + step * 1.8);
+        o.connect(g);
+        g.connect(ac.destination);
+        o.start(t);
+        o.stop(t + step * 2);
+      });
+    } catch (e) {}
+  }
+
+  const tap     = () => play([500], 'sine', 0.05);
+  const palm    = () => play([660, 880, 990, 1320], 'triangle', 0.09);
+  const correct = () => play([660, 990]);
+  const wrong   = () => play([260, 200], 'triangle', 0.15);
+  const bag     = () => play([440, 554, 659]);
+  const win     = () => play([523, 659, 784, 1047, 784, 1047], 'triangle');
+
+  document.addEventListener('click', e => {
+    if (e.target.closest('.palm')) return palm();
+    const b = e.target.closest('button');
+    if (!b) return;
+
+    if (b.closest('.bins')) {
+      const item = document.querySelector('.item');
+      if (item && item.classList.contains('fly')) {
+        correct();
+        setTimeout(() => {
+          const won = [...document.querySelectorAll('button')]
+            .some(x => x.textContent === 'أكمل اللعب');
+          if (won) win();
+        }, 850);
+      } else if (item && item.classList.contains('shake')) wrong();
+      return;
+    }
+
+    const t = b.textContent;
+    if (t.startsWith('🧴 كيس') || t.startsWith('🥫 كيس')) return bag();
+    if (t === 'أكّد الاستلام') {
+      const w = b.parentElement.querySelector('input');
+      const k = w ? +w.value : 0;
+      return k > 0 && k <= 20 ? win() : wrong();
+    }
+    tap();
+  });
+})();
